@@ -1,0 +1,2 @@
+# GitHub 활동 집계용 사람 매핑. dashboard/build.py 가 읽는다.
+# 형식: 별칭<TAB>이름<TAB>근거. 별칭은 사내 계정, GitHub login, commit 작성자 이름 중 하나이고 대소문자를 구분하지 않는다.

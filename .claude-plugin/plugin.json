@@ -1,0 +1,5 @@
+{
+  "name": "dev-wiki-setup",
+  "version": "0.1.0",
+  "description": "개인·팀 업무 wiki(LLM wiki) 셋업과 운영. Slack·메일·Notion·GitHub·로컬 문서·메모를 수집해 분류 기준대로 정리하고 대시보드를 만든다."
+}

@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "title": "업무 wiki",
+  "owner": {"name": "", "account": "", "team": "", "role": ""},
+  "scope": "",
+  "schedule": {"ingest": ["08:00", "20:00"], "recollect_minute": 30},
+  "window": {"min_hours": 12, "max_days": 7},
+  "max_page_kb": 25,
+  "label": ""
+}
