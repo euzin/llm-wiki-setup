@@ -41,7 +41,7 @@ PROMPT="CLAUDE.md 의 '정기 수집 절차'를 처음부터 끝까지 실행하
 # 점검용: PROMPT_OVERRIDE 가 있으면 그 프롬프트로 한 번 실행하고 상태는 건드리지 않는다.
 if [ -n "${PROMPT_OVERRIDE:-}" ]; then
   load_allowed
-  claude -p "$PROMPT_OVERRIDE" --permission-mode acceptEdits --allowedTools "${ALLOWED[@]}"
+  claude -p "$PROMPT_OVERRIDE" --permission-mode acceptEdits --allowedTools "${ALLOWED[@]}" --disallowedTools "${DENIED[@]}"
   exit $?
 fi
 
@@ -79,9 +79,9 @@ for i in 0 1 2; do
       python3 "$WIKI/bin/github_activity.py" --repos-only
       echo "=== 저장소 목록 갱신 종료 rc=$?"
     fi
-    # 허용 도구는 bin/allowed_tools.txt 에 한 줄에 하나씩 있다(python3 bin/wikictl.py sync 가 만든다).
+    # 허용 도구는 bin/allowed_tools.txt, 금지 도구는 bin/denied_tools.txt 에 한 줄에 하나씩 있다(python3 bin/wikictl.py sync 가 만든다).
     load_allowed
-    claude -p "$PROMPT" --permission-mode acceptEdits --allowedTools "${ALLOWED[@]}"
+    claude -p "$PROMPT" --permission-mode acceptEdits --allowedTools "${ALLOWED[@]}" --disallowedTools "${DENIED[@]}"
     rc=$?
     echo "=== 종료 rc=$rc $(date '+%Y-%m-%dT%H:%M:%S%z')"
   } >> "$LOG" 2>&1

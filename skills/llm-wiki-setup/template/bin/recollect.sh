@@ -65,7 +65,7 @@ stale=$(python3 "$WIKI/bin/gaps.py" attempt --since "$SINCE" --until "$UNTIL" --
   echo "=== $STAMP 시작(시도 1/1) / 구간 $SINCE_ISO ~ $UNTIL_ISO"
   echo "=== 누락 구간 재수집 / 대상 소스 $TARGETS / 인증 $AUTH_MODE"
   load_allowed
-  claude -p "$PROMPT" --permission-mode acceptEdits --allowedTools "${ALLOWED[@]}"
+  claude -p "$PROMPT" --permission-mode acceptEdits --allowedTools "${ALLOWED[@]}" --disallowedTools "${DENIED[@]}"
   echo "=== 종료 rc=$? $(date '+%Y-%m-%dT%H:%M:%S%z')"
 } >> "$LOG" 2>&1
 

@@ -1,6 +1,6 @@
 # 수집 범위
 
-정기 수집이 소스별로 무엇을 읽고 무엇을 `raw/` 에 적는지 정한다. 사용자가 고친다(`/dev-wiki sources`).
+정기 수집이 소스별로 무엇을 읽고 무엇을 `raw/` 에 적는지 정한다. 사용자가 고친다(`/llm-wiki-setup sources`).
 소스를 쓸지 말지는 `config/sources.json` 의 `enabled`, 조회 방법은 `rules/collect/<소스>.md`, `pages/` 반영 기준은 `config/categories.json` 에 있다.
 수집 중 범위를 바꾸는 편이 나은 채널·발신자·영역을 발견하면 맨 아래 "변경 제안"에만 추가한다. 위 항목은 고치지 않는다.
 

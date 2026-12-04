@@ -23,7 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import wikiconf  # noqa: E402
 
 WIKI = wikiconf.WIKI
-PATH = os.environ.get("DEVWIKI_GAPS") or os.path.join(WIKI, ".state", "gaps.tsv")   # DEVWIKI_GAPS 는 시험용
+PATH = os.environ.get("LLMWIKI_GAPS") or os.path.join(WIKI, ".state", "gaps.tsv")   # LLMWIKI_GAPS 는 시험용
 HEADER = ["since", "until", "source", "detected_run", "status", "attempts", "closed_by"]
 # 추적 대상 소스와 커넥터별 소스는 config/sources.json 에서 읽는다(사용 중이고 gap 추적 대상인 소스).
 SOURCES = wikiconf.gap_sources()

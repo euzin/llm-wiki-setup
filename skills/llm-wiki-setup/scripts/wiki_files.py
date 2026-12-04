@@ -25,7 +25,7 @@ PRESETS = os.path.join(SKILL, "presets")
 # upgrade 가 바꾸는 범위. 그 밖의 파일은 사용자 것이다.
 MANAGED_DIRS = ["bin", "rules"]
 MANAGED_FILES = ["CLAUDE.md", "dashboard/build.py", "dashboard/template.html"]
-SKIP_NAMES = {"__pycache__", ".DS_Store", "allowed_tools.txt"}
+SKIP_NAMES = {"__pycache__", ".DS_Store", "allowed_tools.txt", "denied_tools.txt"}
 
 
 def version():

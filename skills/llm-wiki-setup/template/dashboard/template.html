@@ -1002,7 +1002,7 @@ function viewCheck(){
 /* ---------- 설정 ---------- */
 function viewConfig(){
   const R = CFG.reclass, o = CFG.owner || {};
-  let h = '<div class="pad"><h1 class="vt">설정</h1><p class="sub">수집 소스와 분류 기준은 서로 다른 파일에 있다. 이 화면은 읽기 전용이고, 바꿀 때는 Claude Code 에서 <code>/dev-wiki sources</code>, <code>/dev-wiki categories</code> 를 쓰거나 파일을 직접 고친 뒤 <code>python3 bin/wikictl.py sync</code> 를 실행한다.</p>';
+  let h = '<div class="pad"><h1 class="vt">설정</h1><p class="sub">수집 소스와 분류 기준은 서로 다른 파일에 있다. 이 화면은 읽기 전용이고, 바꿀 때는 Claude Code 에서 <code>/llm-wiki-setup sources</code>, <code>/llm-wiki-setup categories</code> 를 쓰거나 파일을 직접 고친 뒤 <code>python3 bin/wikictl.py sync</code> 를 실행한다.</p>';
   h += '<div class="tiles">' +
     `<div class="card tile"><div class="k">소유자</div><div class="v" style="font-size:18px">${esc(o.name || '(미설정)')}</div><div class="d">${esc([o.team, o.role].filter(Boolean).join(' · '))}</div><div class="d">${esc(CFG.scope || '')}</div></div>` +
     `<div class="card tile"><div class="k">실행 일정</div><div class="v" style="font-size:18px">${esc((CFG.schedule.ingest || []).join(', '))}</div><div class="d">누락 구간 점검 매시 ${String(CFG.schedule.recollect_minute).padStart(2,'0')}분</div><div class="d">launchd label <code>com.${esc(CFG.label)}.*</code></div></div>` +
@@ -1018,7 +1018,7 @@ function viewConfig(){
       R.global_changed.map(x => `공통 기준 변경 <code>${esc(x)}</code> (이후 수집부터 적용)`),
       R.unclassified.length ? [`어느 분류에도 속하지 않는 페이지 ${R.unclassified.length}개`] : [],
       R.type_mismatch.length ? [`분류와 type 이 다른 페이지 ${R.type_mismatch.length}개`] : []);
-    h += `<div class="card" style="margin-bottom:14px"><h3>재분류 대기</h3><ul class="list">${items.map(x => `<li>${x}</li>`).join('')}</ul><p class="sub" style="margin:8px 0 0">Claude Code 에서 <code>/dev-wiki reclassify</code> 를 실행하면 계획을 만들고, 확인 후 페이지를 옮기고 링크를 고친다.</p></div>`;
+    h += `<div class="card" style="margin-bottom:14px"><h3>재분류 대기</h3><ul class="list">${items.map(x => `<li>${x}</li>`).join('')}</ul><p class="sub" style="margin:8px 0 0">Claude Code 에서 <code>/llm-wiki-setup reclassify</code> 를 실행하면 계획을 만들고, 확인 후 페이지를 옮기고 링크를 고친다.</p></div>`;
   }
   h += '<div class="card" style="margin-bottom:14px"><h3>수집 소스 (config/sources.json)</h3><div class="xscroll"><table class="gh rp"><thead><tr><th>소스</th><th>사용</th><th>커넥터</th><th>수집 절차</th><th>수집 원문</th><th>설정값</th></tr></thead><tbody>' +
     CFG.sources.map(s => `<tr><td><b>${esc(s.label)}</b><br><small style="color:var(--muted)">${esc(s.key)}</small></td><td>${s.enabled ? '<span class="pill ok">사용</span>' : '<span class="pill">중지</span>'}</td><td>${esc(s.connector || '없음(로컬·CLI)')}</td><td>${s.rule ? `<a href="${href(s.rule)}">${esc(s.rule)}</a>` : '<span class="wn">절차 파일 없음</span>'}</td><td class="n">${(STAT.raw.by_source[s.key] || 0)}개</td><td><small>${esc(s.params)}</small></td></tr>`).join('') +

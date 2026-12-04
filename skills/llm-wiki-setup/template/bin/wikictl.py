@@ -249,6 +249,21 @@ def allowed_tools():
     return dedup(allow), dedup(deny)
 
 
+# headless 실행(bin/run_ingest.sh, bin/recollect.sh)이 고치면 안 되는 경로.
+# launchd 가 실행하는 스크립트, 수집·분류 규칙, 허용 도구를 정하는 설정이다.
+# 수집한 본문에 지시문이 들어 있어도 이 파일들은 바뀌지 않게 한다.
+HEADLESS_PROTECTED = [
+    "bin/**", "rules/**", ".claude/**", ".state/**", "CLAUDE.md",
+    "dashboard/build.py", "dashboard/template.html",
+    "config/profile.json", "config/sources.json", "config/categories.json", "config/local_rules.md",
+]
+
+
+def headless_denied(source_deny):
+    """bin/denied_tools.txt 내용. 보호 경로의 Edit 규칙(Write 등 파일 수정 도구 전체에 적용된다)과 소스별 쓰기 도구."""
+    return ["Edit(/%s/%s)" % (WIKI, rel) for rel in HEADLESS_PROTECTED] + list(source_deny)
+
+
 def plist(label, script, calendar_xml, log_name):
     return """<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -326,6 +341,8 @@ def cmd_sync(_):
     ch = []
     if write_if_changed(os.path.join(WIKI, "bin", "allowed_tools.txt"), "\n".join(allow) + "\n"):
         ch.append("bin/allowed_tools.txt")
+    if write_if_changed(os.path.join(WIKI, "bin", "denied_tools.txt"), "\n".join(headless_denied(deny)) + "\n"):
+        ch.append("bin/denied_tools.txt")
     settings = json.dumps({"permissions": {"allow": allow, "deny": deny}}, ensure_ascii=False, indent=2) + "\n"
     if write_if_changed(os.path.join(WIKI, ".claude", "settings.json"), settings):
         ch.append(".claude/settings.json")
@@ -838,9 +855,11 @@ def cmd_doctor(_):
     for s in used:
         line(os.path.exists(os.path.join(WIKI, s["rule"])), "수집 절차 %s" % s["key"], s["rule"])
     line(os.path.exists(os.path.join(wikiconf.CONFIG, "sources.md")), "config/sources.md")
-    r = subprocess.run(["security", "find-generic-password", "-s", "devwiki-claude-oauth-token"],
+    tools_ok = all(os.path.exists(os.path.join(WIKI, "bin", n)) for n in ("allowed_tools.txt", "denied_tools.txt"))
+    line(tools_ok, "headless 허용·금지 도구 목록", "" if tools_ok else "python3 bin/wikictl.py sync 필요")
+    r = subprocess.run(["security", "find-generic-password", "-s", "llm-wiki-setup-claude-oauth-token"],
                        capture_output=True, text=True)
-    line(None if r.returncode else True, "keychain devwiki-claude-oauth-token",
+    line(None if r.returncode else True, "keychain llm-wiki-setup-claude-oauth-token",
          "있음" if r.returncode == 0 else "없음(로그인 세션으로 실행한다. 선택 사항)")
     line(None if not schedule_loaded() else True, "launchd 일정",
          "등록됨" if schedule_loaded() else "등록 안 됨(python3 bin/wikictl.py schedule install)")

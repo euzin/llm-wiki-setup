@@ -12,7 +12,7 @@ import json
 import os
 import re
 
-WIKI = os.environ.get("DEVWIKI_ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+WIKI = os.environ.get("LLMWIKI_ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONFIG = os.path.join(WIKI, "config")
 STATE = os.path.join(WIKI, ".state")
 PAGES = os.path.join(WIKI, "pages")
@@ -49,7 +49,7 @@ def profile():
     p["window"].setdefault("max_days", 7)
     p.setdefault("max_page_kb", 25)
     if not p.get("label"):
-        p["label"] = "devwiki." + slug(os.path.basename(WIKI))
+        p["label"] = "llm-wiki-setup." + slug(os.path.basename(WIKI))
     return p
 
 

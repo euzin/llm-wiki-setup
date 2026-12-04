@@ -28,9 +28,18 @@ acquire_lock() {
   trap 'rmdir "$LOCK" 2>/dev/null' EXIT
 }
 
+# headless 실행의 허용 도구(ALLOWED)와 금지 도구(DENIED)를 읽는다. 두 파일은 python3 bin/wikictl.py sync 가 만든다.
+# DENIED 에는 bin/, rules/, CLAUDE.md, .claude/, .state/, 설정 JSON 의 파일 수정 금지 규칙과 소스별 쓰기 도구가 들어 있다.
+# 어느 한 파일이라도 없으면 실행하지 않는다(금지 목록 없이 수집하지 않는다).
 load_allowed() {
+  local f line
+  for f in allowed_tools.txt denied_tools.txt; do
+    [ -s "$WIKI/bin/$f" ] || { echo "bin/$f 가 없다. python3 bin/wikictl.py sync 를 실행한다" >&2; exit 1; }
+  done
   ALLOWED=()
   while IFS= read -r line; do [ -n "$line" ] && ALLOWED+=("$line"); done < "$WIKI/bin/allowed_tools.txt"
+  DENIED=()
+  while IFS= read -r line; do [ -n "$line" ] && DENIED+=("$line"); done < "$WIKI/bin/denied_tools.txt"
 }
 
 # 수집 뒤 정리: 사람 이름 링크, index, 점검, 대시보드. 실패해도 수집 결과에는 영향이 없다.

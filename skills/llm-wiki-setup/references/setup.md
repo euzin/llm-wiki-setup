@@ -17,7 +17,7 @@
 - wiki 디렉토리(기본 `~/dev/my_wiki`). 이미 wiki 가 있는 디렉토리면 새로 만들지 않고 `upgrade` 나 설정 변경으로 안내한다.
 - 소유자 이름, 사내 계정, 팀, 역할
 - 이 wiki 가 다루는 범위 한 문장(예: "DB운영팀의 시스템·과제·장애와 팀장 본인에게 온 요청")
-- 분류 기준 preset. `python3 $SKILL/scripts/wiki_files.py presets` 결과를 보여 주고 고르게 한다. 나중에 `/dev-wiki categories` 로 바꿀 수 있다.
+- 분류 기준 preset. `python3 $SKILL/scripts/wiki_files.py presets` 결과를 보여 주고 고르게 한다. 나중에 `/llm-wiki-setup categories` 로 바꿀 수 있다.
   - `personal`: 주제, 과제, 결정, 회의, 아이디어, 피드백, 사람, 일지, 용어. 개인 업무 정리용
   - `ops_team`: 조직, 시스템, 과제, 장애, 운영 절차, 구성원, 일지, GitHub 알림, 용어. 운영 조직의 업무 이력용
 - 쓸 소스(여러 개): slack, mail, github_mail, notion, github, local_docs, inbox(기본 사용)
@@ -27,7 +27,7 @@
 ```bash
 python3 $SKILL/scripts/wiki_files.py new <wiki 디렉토리> --preset <preset>
 ```
-`config/profile.json` 의 `title`, `owner`, `scope`, `schedule.ingest` 를 채운다. `label` 은 비워 두면 `devwiki.<디렉토리 이름>` 이 된다. 한 Mac 에 wiki 를 여러 개 두면 `label` 이 서로 달라야 한다.
+`config/profile.json` 의 `title`, `owner`, `scope`, `schedule.ingest` 를 채운다. `label` 은 비워 두면 `llm-wiki-setup.<디렉토리 이름>` 이 된다. 한 Mac 에 wiki 를 여러 개 두면 `label` 이 서로 달라야 한다.
 
 ## 2. 수집 소스
 
@@ -50,7 +50,7 @@ python3 $SKILL/scripts/wiki_files.py new <wiki 디렉토리> --preset <preset>
 - 3장의 기본 조건을 보여 주고, 본문까지 읽을 외부 업체, 제외할 발신자·메일링리스트를 묻는다.
 
 ### github_mail
-- mail 과 github 를 모두 쓸 때만 권한다. 분류에 `role` 이 `github_digest` 인 분류가 없으면(`personal` preset) 월별 요약 페이지 없이 일반 분류로만 반영된다고 알린다. 필요하면 `/dev-wiki categories` 로 그 분류를 추가한다.
+- mail 과 github 를 모두 쓸 때만 권한다. 분류에 `role` 이 `github_digest` 인 분류가 없으면(`personal` preset) 월별 요약 페이지 없이 일반 분류로만 반영된다고 알린다. 필요하면 `/llm-wiki-setup categories` 로 그 분류를 추가한다.
 
 ### notion
 1. 사용자가 속한 teamspace 를 Notion 커넥터로 조회한다(teamspace 목록 도구가 있으면 그것을, 없으면 `notion-search` 결과의 teamspace 정보를 쓴다). ID 를 얻지 못하면 사용자에게 teamspace 주소를 받아 ID 를 뽑는다.
@@ -68,7 +68,7 @@ python3 $SKILL/scripts/wiki_files.py new <wiki 디렉토리> --preset <preset>
 - 파일이 많으면 첫 반영에 여러 번의 실행이 걸린다(실행당 약 150KB). `python3 bin/manifest.py pending` 으로 양을 보여 준다.
 
 ### inbox
-- 기본 사용이다. `/dev-wiki note <내용>` 으로 메모를 남기면 다음 수집에서 반영된다고 알린다.
+- 기본 사용이다. `/llm-wiki-setup note <내용>` 으로 메모를 남기면 다음 수집에서 반영된다고 알린다.
 
 ## 3. 분류 기준
 
@@ -90,7 +90,7 @@ DRY_RUN=1 bin/run_ingest.sh        # 실행 프롬프트와 SOURCES 줄 확인
 - 지금 실행: `bin/run_ingest.sh` 를 백그라운드로 실행하고 `.state/logs/<실행ID>.log` 로 결과를 확인한다. 소스가 많으면 수십 분 걸린다.
 - 다음 정기 시각까지 기다린다.
 
-과거 기간을 한 번에 넣고 싶어 하면, `window.max_days` 가 7일이라 그 이상은 자동으로 수집하지 않는다고 알린다. 더 긴 기간은 `/dev-wiki ingest` 의 구간 지정 실행을 여러 번 나눠서 한다.
+과거 기간을 한 번에 넣고 싶어 하면, `window.max_days` 가 7일이라 그 이상은 자동으로 수집하지 않는다고 알린다. 더 긴 기간은 `/llm-wiki-setup ingest` 의 구간 지정 실행을 여러 번 나눠서 한다.
 
 ## 6. 일정 등록
 
@@ -99,11 +99,11 @@ DRY_RUN=1 bin/run_ingest.sh        # 실행 프롬프트와 SOURCES 줄 확인
 python3 bin/wikictl.py schedule install
 python3 bin/wikictl.py schedule status
 ```
-headless 실행의 인증은 이 Mac 의 claude 로그인 세션을 쓴다. 로그인 세션이 만료되면 수집이 실패하고 macOS 알림이 온다. `claude setup-token` 토큰을 keychain 항목 `devwiki-claude-oauth-token` 에 넣어 두면 만료 시 그 토큰으로 바꿔 실행하지만, 그 토큰으로는 claude.ai 커넥터가 불러와지지 않을 수 있어 커넥터 소스는 누락 구간으로 남는다. 토큰 등록은 사용자가 직접 한다(`bin/lib_auth.sh` 머리말의 명령).
+headless 실행의 인증은 이 Mac 의 claude 로그인 세션을 쓴다. 로그인 세션이 만료되면 수집이 실패하고 macOS 알림이 온다. `claude setup-token` 토큰을 keychain 항목 `llm-wiki-setup-claude-oauth-token` 에 넣어 두면 만료 시 그 토큰으로 바꿔 실행하지만, 그 토큰으로는 claude.ai 커넥터가 불러와지지 않을 수 있어 커넥터 소스는 누락 구간으로 남는다. 토큰 등록은 사용자가 직접 한다(`bin/lib_auth.sh` 머리말의 명령).
 
 ## 7. 마무리
 
-- `mkdir -p ~/.config/dev-wiki` 후 `~/.config/dev-wiki/default` 에 wiki 디렉토리 절대경로를 한 줄로 쓴다.
+- `mkdir -p ~/.config/llm-wiki-setup` 후 `~/.config/llm-wiki-setup/default` 에 wiki 디렉토리 절대경로를 한 줄로 쓴다.
 - `python3 dashboard/build.py && open dashboard/index.html` 로 대시보드를 연다. "설정" 탭에서 소스와 분류 기준을 확인할 수 있다고 알린다.
-- 요약을 알린다: wiki 위치, 사용하는 소스, 분류 목록, 수집 시각, 자주 쓸 명령(`/dev-wiki note`, `/dev-wiki ask`, `/dev-wiki sources`, `/dev-wiki categories`, `/dev-wiki status`).
+- 요약을 알린다: wiki 위치, 사용하는 소스, 분류 목록, 수집 시각, 자주 쓸 명령(`/llm-wiki-setup note`, `/llm-wiki-setup ask`, `/llm-wiki-setup sources`, `/llm-wiki-setup categories`, `/llm-wiki-setup status`).
 - 첫 며칠은 `config/sources.md` 의 "변경 제안"과 `todo.md` 의 "분류 기준 검토" 항목을 보고 범위와 기준을 다듬으라고 권한다.
