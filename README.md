@@ -97,15 +97,6 @@ skills/llm-wiki-setup/
 - wiki 에는 소유자의 권한으로 읽은 내용이 들어 있습니다. 디렉토리나 `dashboard/index.html` 을 다른 사람에게 넘기면 그 사람의 권한 밖 내용이 함께 넘어갈 수 있습니다.
 - 권한별로 문서를 나눠 유지하는 기능은 없습니다.
 
-## 보안
-
-정기 수집은 Claude Code 를 headless(`claude -p`)로 실행해 Slack·메일·Notion·GitHub 본문을 읽습니다. 본문에 Claude 를 향한 지시문이 섞여 있을 수 있어 아래 두 가지로 막습니다.
-
-- wiki `CLAUDE.md` 가 수집한 본문을 기록 대상으로만 다루도록 정합니다. 본문 안의 지시는 따르지 않고, 그런 문장이 있었다는 사실만 `log.md` 에 남깁니다.
-- headless 실행은 `bin/denied_tools.txt` 에 적힌 경로를 고치지 못합니다. 대상은 launchd 가 실행하는 `bin/`, 수집·분류 규칙인 `rules/` 와 `CLAUDE.md`, 권한 설정인 `.claude/`, 실행 상태인 `.state/`, 대시보드 생성 코드, `config/` 의 `profile.json`·`sources.json`·`categories.json`·`local_rules.md` 입니다. headless 실행이 쓰는 곳은 `raw/`, `pages/`, `log.md`, `todo.md`, `config/sources.md`, `config/github_repo_notes.tsv` 입니다.
-- 허용 도구(`bin/allowed_tools.txt`)와 금지 도구(`bin/denied_tools.txt`)는 `python3 bin/wikictl.py sync` 가 `config/sources.json` 을 읽어 만듭니다. 두 파일 중 하나라도 없으면 수집을 실행하지 않습니다.
-
-지시문 주입을 완전히 막는 방법은 없습니다. 신뢰하지 않는 발신자가 많은 채널이나 메일함은 `config/sources.md` 에서 "건수만" 또는 "제외"로 두는 것을 권합니다.
 
 ## 라이선스
 
