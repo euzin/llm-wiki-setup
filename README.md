@@ -1,14 +1,12 @@
-# dev_wiki_setup
-
-개인 업무 wiki(LLM wiki)를 Claude Code skill 로 셋업하고 운영하는 패키지다.
+# 개요
+맥os + Claude 환경에서 개인 업무 LLM wiki 를 Claude Code skill 로 셋업 합니다. 
 Slack, 메일, Notion, GitHub, 로컬 문서, 짧은 메모를 정해진 시각에 수집해 분류 기준대로 페이지로 정리하고, 대시보드 한 파일로 보여 준다.
-인프라지원실 wiki 에서 쓰던 수집·분류·점검 방식을 각자 자기 Mac 에서 같은 방식으로 쓸 수 있게 옮겼다.
+수집,분류,점검 방식을 각자 자기 Mac 에서 설정 합니다. 
 
 ## 목표
 
 - 여러 소스의 메시지·문서와 지나가는 아이디어·피드백·메모를 구조화해 업무에 쓰고 최신으로 유지한다.
-- 1차 대상은 실장과 두 팀장이다. 쓰면서 나온 조정 사항(범위, 분류 기준, 절차)을 이 패키지에 모아 다음 버전에 반영한다.
-- wiki 는 사람마다 따로 만든다. 각자의 커넥터 권한으로 읽은 내용만 자기 wiki 에 들어간다.
+- 각자의 커넥터 권한으로 읽은 내용을 토대로 개인화된 wiki 를 구성 유지 한다. 
 
 ## 설치
 
@@ -20,9 +18,9 @@ Claude Code 를 다시 시작한 뒤 아무 디렉토리에서 `/dev-wiki setup`
 필요한 것
 - macOS, `python3` 3.9 이상(표준 라이브러리만 쓴다), Claude Code CLI(`claude`)
 - 쓸 소스의 claude.ai 커넥터 연결(Slack, Gmail, Notion). GitHub 는 `gh auth login`
-- 정기 실행은 launchd 를 쓴다. Mac 이 켜져 있고 로그인된 상태에서 돈다
+- 정기 실행은 launchd 로 수행. 로그인된 상태에서 동작
 
-이 디렉토리는 Claude Code plugin 형식(`.claude-plugin/plugin.json`, `skills/`)도 갖추고 있어, 사내 plugin marketplace 저장소에 넣어 배포할 수도 있다.
+이 디렉토리는 Claude Code plugin 형식(`.claude-plugin/plugin.json`, `skills/`)도 갖추고 있어, 사내 plugin marketplace 저장소에 넣어 배포할 수 있음. 
 
 ## 쓰는 방법
 
@@ -64,7 +62,7 @@ Claude Code 를 다시 시작한 뒤 아무 디렉토리에서 `/dev-wiki setup`
 
 분류 기준 preset
 - `personal`: 주제, 과제, 결정, 회의, 아이디어, 피드백, 사람, 일지, 용어
-- `ops_team`: 조직, 시스템, 과제, 장애, 운영 절차, 구성원, 일지, GitHub 알림, 용어 (인프라지원실 wiki 와 같은 구성)
+- `ops_team`: 조직, 시스템, 과제, 장애, 운영 절차, 구성원, 일지, GitHub 알림, 용어 
 
 ## 패키지 구성
 
@@ -87,28 +85,10 @@ skills/dev-wiki/
     inbox/
 ```
 
-wiki 디렉토리에서 패키지가 배포하는 파일(`CLAUDE.md`, `rules/`, `bin/`, `dashboard/build.py`, `dashboard/template.html`)과 사용자 파일(`config/`, `pages/`, `raw/`, `inbox/`, `log.md`, `todo.md`)은 겹치지 않는다. `upgrade` 는 앞쪽만 바꾸고 이전 내용을 `.state/upgrade_backup/` 에 남긴다.
-
 ## 개인정보와 권한
 
 - wiki 는 로컬 디렉토리다. 수집은 읽기 도구만 허용하고 Slack·메일·Notion 쓰기 도구는 headless 실행에서 deny 로 막는다.
-- 평가·보상·개인 사정, 비밀번호·token·key, 주민번호·계좌·전화번호는 기록하지 않는다(wiki `CLAUDE.md`). `bin/wiki_lint.py` 가 후보 줄을 찾아 대시보드 "점검"에 보여 준다.
-- wiki 에는 소유자의 권한으로 읽은 내용이 들어 있다. 디렉토리나 `dashboard/index.html` 을 다른 사람에게 넘기면 그 사람의 권한 밖 내용이 함께 넘어갈 수 있다. 권한별로 문서를 나눠 유지하는 기능은 이 버전에 없다(아래 "다음 단계").
-- 이 패키지에는 특정인의 채널 목록, 계정 대응표, wiki 내용이 들어 있지 않다. 각자 셋업에서 채운다.
+- 평가·보상·개인 사정, 비밀번호·token·key, 주민번호·계좌·전화번호 등의 개인 민감정보는 기록하지 않는다. (wiki `CLAUDE.md`). 
+- wiki 에는 소유자의 권한으로 읽은 내용이 들어 있다. 디렉토리나 `dashboard/index.html` 을 다른 사람에게 넘기면 그 사람의 권한 밖 내용이 함께 넘어갈 수 있다.
+- 권한별로 문서를 나눠 유지하는 기능은 없다
 
-## 운영하면서 모을 것 (1차 대상자)
-
-- `config/sources.md` 의 "변경 제안"에서 반복되는 유형 → 채널 이름 규칙 기본값으로 반영
-- `todo.md` 의 "분류 추가 제안", "분류 기준 검토" → preset 조정
-- 각자 `config/local_rules.md` 에 쓴 규칙 중 공통으로 쓸 것 → `template/CLAUDE.md` 로 이동
-- 직접 만든 `rules/collect/<소스>.md` → `template/rules/collect/` 로 이동
-- 수집 실패 사유(`.state/logs/failed.log`)와 누락 구간이 잦은 소스
-
-반영하면 `skills/dev-wiki/VERSION` 을 올리고 다시 배포한다. 각자 `./install.sh` 후 `/dev-wiki upgrade` 를 실행한다.
-
-## 다음 단계 (이 버전에 없는 것)
-
-- 실 안에서 권한이 다른 사람들이 같은 문서를 권한 범위 안에서 함께 유지하는 방식. 지금은 사람마다 wiki 가 따로다. 후보: 분류나 페이지 단위로 공개 범위를 표시하고 공개 범위에 맞는 페이지만 공용 저장소로 내보내는 방식
-- 대시보드에서 설정을 직접 고치는 기능. 지금은 "설정" 탭이 읽기 전용이고 변경은 `/dev-wiki sources`, `/dev-wiki categories` 로 한다
-- macOS 외 환경(launchd 대신 cron·systemd)
-- 기존 인프라지원실 wiki 를 이 구조로 옮기는 작업(`sources.md` 를 `config/` 로, 페이지 frontmatter 에 `summary` 추가, `bin/` 교체)
